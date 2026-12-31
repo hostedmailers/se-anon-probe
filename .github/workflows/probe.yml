@@ -1,0 +1,31 @@
+name: SE anonymous quota probe
+on: workflow_dispatch
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Egress IP
+        run: echo "RUNNER_IP=$(curl -s --max-time 10 https://api.ipify.org)"
+      - name: Fetch test image
+        run: |
+          curl -sL -o /tmp/t.webp "https://raw.githubusercontent.com/hostedmailers/se-anon-probe/main/test-face.webp"
+          ls -la /tmp/t.webp
+      - name: Anonymous check loop (8 requests, 2s apart)
+        run: |
+          for i in $(seq 1 8); do
+            START=$(date +%s%N)
+            RESP=$(curl -s --max-time 60 -D /tmp/h_$i.txt -X POST https://api.sightengine.com/1.0/check.json -F "media=@/tmp/t.webp" -F "models=genai,deepfake" -F "opt_generators=on")
+            END=$(date +%s%N)
+            RT=$(( (END - START) / 1000000 ))
+            echo "=== req $i  rt=${RT}ms ==="
+            echo "$RESP" | python3 -c 'import json,sys
+try:
+    d=json.load(sys.stdin)
+    print("status:", d.get("status"), "| code:", (d.get("error") or {}).get("code"), "| ops:", d.get("request",{}).get("operations"), "| ai:", (d.get("type") or {}).get("ai_generated"))
+except Exception as e:
+    print("parse error", e)'
+            sleep 2
+          done
+      - name: Headers of first response
+        run: cat /tmp/h_1.txt
