@@ -14,9 +14,9 @@ jobs:
         run: |
           curl -sL -o /tmp/t.webp "https://raw.githubusercontent.com/hostedmailers/se-anon-probe/main/test-face.webp"
           ls -la /tmp/t.webp
-      - name: Anonymous check loop (8 requests, 2s apart)
+      - name: Anonymous check loop (40 requests, 2s apart)
         run: |
-          for i in $(seq 1 8); do
+          for i in $(seq 1 40); do
             START=$(date +%s%N)
             RESP=$(curl -s --max-time 60 -D /tmp/h_$i.txt -X POST https://api.sightengine.com/1.0/check.json -F "media=@/tmp/t.webp" -F "models=genai,deepfake" -F "opt_generators=on")
             END=$(date +%s%N)
