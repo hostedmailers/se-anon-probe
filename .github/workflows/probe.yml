@@ -1,5 +1,8 @@
 name: SE anonymous quota probe
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
 jobs:
   probe:
     runs-on: ubuntu-latest
